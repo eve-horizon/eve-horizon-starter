@@ -113,7 +113,7 @@ Jobs do not get `skills.txt` skills, and this template declares no AgentPacks, s
 2. Declare it in `.eve/manifest.yaml`: `x-eve.packs: [{ source: ./packs/<pack> }]`.
 3. Run `eve project sync` and commit `.eve/packs.lock.yaml`.
 
-Never install skills in `.eve/hooks/on-clone.sh`: it adds over a minute to every job.
+Never install skills in `.eve/hooks/on-clone.sh`: it adds 15 seconds or more to every job.
 
 ## Development Workflow
 
