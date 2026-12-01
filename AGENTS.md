@@ -35,7 +35,7 @@ export EVE_API_URL=https://api.eve.example.com
 
 - **Purpose**: Minimal starter template for Eve-compatible projects
 - **Stack**: Staging-first Eve Horizon with Docker Compose for local dev
-- **Skills**: eve-se skillpack installed via `eve init` or `eve skills install`
+- **Skills**: eve-se skillpack installed via `eve init` or `eve skills install` in a local checkout. Eve jobs get only the runtime skills (AgentPacks in `.eve/manifest.yaml`), already in `.agents/skills/` before hooks run: in a job (`EVE_JOB_ID` is set) do not run `eve skills install`.
 
 Local dev runs via Docker Compose and is then translated into
 `.eve/manifest.yaml` for deployment to `sandbox` on the remote Eve platform.
@@ -46,7 +46,7 @@ Local dev runs via Docker Compose and is then translated into
 |------|---------|
 | `.eve/manifest.yaml` | Deployment configuration (services, envs) |
 | `skills.txt` | Skill sources for agents |
-| `.eve/hooks/on-clone.sh` | Auto-installs skills when Eve workers clone |
+| `.eve/hooks/on-clone.sh` | Runs when Eve workers clone; skills are already materialized by the runtime, so it installs none |
 | `apps/api/` | Example API service |
 
 ## Common Tasks
