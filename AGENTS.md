@@ -4,7 +4,7 @@ This is an Eve-compatible starter project. Agents working in this repo should fo
 
 ## CRITICAL: Load Eve Docs Skill First
 
-Before doing any work, load the **eve-read-eve-docs** skill. It is the public, distilled source of Eve Horizon system docs (CLI, manifest, pipelines, jobs, secrets) and is required when private docs are unavailable.
+Before doing any work in a local checkout, load the **eve-read-eve-docs** skill. It is the public, distilled source of Eve Horizon system docs (CLI, manifest, pipelines, jobs, secrets) and is required when private docs are unavailable.
 
 ```bash
 skill read eve-read-eve-docs
@@ -13,10 +13,12 @@ skill read eve-read-eve-docs
 Then review the CLI quick reference:
 
 ```bash
-cat .agent/skills/eve-read-eve-docs/references/cli.md
+cat .agents/skills/eve-read-eve-docs/references/cli.md
 ```
 
 This ensures CLI usage, `--repo-dir`, and deploy flows are current before editing anything.
+
+In an Eve job (`EVE_JOB_ID` is set) skip this and do not run `eve skills install`: this template declares no AgentPacks, so jobs start with no skills, and the developer skills from `skills.txt` are not there. See "Skills in Eve jobs" below.
 
 
 ## Default Platform and App Environment
@@ -35,7 +37,7 @@ export EVE_API_URL=https://api.eve.example.com
 
 - **Purpose**: Minimal starter template for Eve-compatible projects
 - **Stack**: Staging-first Eve Horizon with Docker Compose for local dev
-- **Skills**: eve-se skillpack installed via `eve init` or `eve skills install` in a local checkout. Eve jobs get only the runtime skills (AgentPacks in `.eve/manifest.yaml`), already in `.agents/skills/` before hooks run: in a job (`EVE_JOB_ID` is set) do not run `eve skills install`.
+- **Skills**: eve-se skillpack installed via `eve init` or `eve skills install` in a local checkout. Jobs get only AgentPacks (none in this template), so in a job (`EVE_JOB_ID` is set) do not run `eve skills install` (see "Skills in Eve jobs").
 
 Local dev runs via Docker Compose and is then translated into
 `.eve/manifest.yaml` for deployment to `sandbox` on the remote Eve platform.
@@ -93,7 +95,7 @@ eve env show proj_xxx sandbox
 
 ## Skills Available
 
-Skills are installed automatically by `eve init`. Key skills:
+In a local checkout, skills are installed by `eve init` (or `eve skills install`) from `skills.txt`. Key skills:
 - **eve-bootstrap** - Onboarding, access request, and project setup (recommended)
 - **eve-new-project-setup** - Legacy setup flow
 - **eve-manifest-authoring** - Manifest editing guidance
@@ -101,7 +103,17 @@ Skills are installed automatically by `eve init`. Key skills:
 - **eve-pipelines-workflows** - CI/CD configuration
 - **eve-job-lifecycle** - Create and manage Eve jobs
 
-Browse `.agent/skills` to see installed skills, then load with `skill read <skill-name>`.
+Browse `.agents/skills` to see installed skills, then load with `skill read <skill-name>`.
+
+### Skills in Eve jobs
+
+Jobs do not get `skills.txt` skills, and this template declares no AgentPacks, so jobs start with no skills. To give jobs skills, add a local pack and Eve links it into `.agents/skills/` before any hook runs (milliseconds, no network):
+
+1. Put each skill at `packs/<pack>/skills/<name>/SKILL.md` (copy any you need from eve-skillpacks).
+2. Declare it in `.eve/manifest.yaml`: `x-eve.packs: [{ source: ./packs/<pack> }]`.
+3. Run `eve project sync` and commit `.eve/packs.lock.yaml`.
+
+Never install skills in `.eve/hooks/on-clone.sh`: it adds over a minute to every job.
 
 ## Development Workflow
 
@@ -122,6 +134,8 @@ This file must be rewritten to match the actual product domain and tech stack on
 <skills_system priority="1">
 
 ## Available Skills
+
+These are the developer skills `eve init` installs in a local checkout. They are not present in Eve jobs.
 
 <!-- SKILLS_TABLE_START -->
 <usage>
